@@ -66,7 +66,7 @@ public class AppConfig {
      */
     public Map<String, String> githubDemoOverrides() {
         Map<String, String> overrides = new LinkedHashMap<>();
-        for (String entry : string("GITHUB_DEMO_OVERRIDES", "Pokedex-Angular=/demos/pokedex/").split(",")) {
+        for (String entry : string("GITHUB_DEMO_OVERRIDES", "Pokedex-Angular=/demos/pokedex/,CoupleBubble=/demos/couplebubble/").split(",")) {
             int eq = entry.indexOf('=');
             if (eq > 0 && eq < entry.length() - 1) {
                 overrides.put(entry.substring(0, eq).trim().toLowerCase(Locale.ROOT), entry.substring(eq + 1).trim());

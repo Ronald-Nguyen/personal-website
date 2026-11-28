@@ -205,6 +205,11 @@ function Datenschutz() {
         Demo aktiv öffnen. Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (Darstellung der Demo).
       </p>
       <p className="mt-3">
+        Das CoupleBubble-Mockup unter /demos/couplebubble/ läuft vollständig in Ihrem Browser und lädt keine Inhalte
+        von Dritten. Es speichert lediglich Ihre Wahl zwischen hellem und dunklem Design im lokalen Speicher Ihres
+        Browsers (Schlüssel „cb-theme“); diese Information verlässt Ihr Gerät nicht.
+      </p>
+      <p className="mt-3">
         Die Projektliste auf dieser Seite wird von meinem Server bei GitHub abgerufen; dabei werden keine Daten von
         Besuchern an GitHub übermittelt.
       </p>
