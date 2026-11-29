@@ -1,0 +1,73 @@
+# Deploys main to the Windows laptop that serves https://ronald-nguyen.de.
+# Same steps as deploy-laptop.sh, run from a GitHub runner that joins the tailnet.
+# The laptop keeps its own .env (secrets); it is never sent from here.
+name: Deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-laptop
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: production
+      url: https://ronald-nguyen.de
+    env:
+      HOST: ronal@100.82.34.109
+      REMOTE_DIR: C:/Users/ronal/personal-website
+      HOST_KEY: 100.82.34.109 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMVjbcmG7aAyo9D8uBxCFmsqZq85L23LPbQLy/E2iLsN
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Join tailnet
+        uses: tailscale/github-action@v3
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: Configure SSH
+        env:
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/id_deploy
+          chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$HOST_KEY" > ~/.ssh/known_hosts
+          cat > ~/.ssh/config <<'EOF'
+          Host *
+            IdentityFile ~/.ssh/id_deploy
+            IdentitiesOnly yes
+            StrictHostKeyChecking yes
+            ServerAliveInterval 30
+            ConnectTimeout 20
+          EOF
+
+      - name: Copy project to laptop
+        run: |
+          tar czf - --exclude=./.git --exclude=./.env --exclude=./.impeccable . \
+            | ssh "$HOST" "tar.exe xzf - -C $REMOTE_DIR"
+
+      - name: Build and start containers
+        run: ssh "$HOST" "powershell -ExecutionPolicy Bypass -File $REMOTE_DIR/site.ps1 up"
+
+      - name: Check live site
+        run: |
+          for i in $(seq 1 30); do
+            if curl -fsS https://ronald-nguyen.de/api/status; then
+              curl -fsS -o /dev/null https://ronald-nguyen.de/ && echo && echo "Site is up." && exit 0
+            fi
+            sleep 10
+          done
+          echo "Site did not become healthy within 5 minutes." >&2
+          exit 1

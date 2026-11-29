@@ -36,7 +36,7 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 switch ($cmd) {
-    "up"      { docker compose up --build -d; docker compose ps }
+    "up"      { docker compose up --build -d; $rc = $LASTEXITCODE; docker compose ps; exit $rc }
     "down"    { docker compose down }
     "restart" { docker compose restart; docker compose ps }
     "logs"    { docker compose logs -f --tail 100 }
