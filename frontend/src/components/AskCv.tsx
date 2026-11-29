@@ -200,10 +200,10 @@ export default function AskCv() {
   const hasMessages = messages.length > 0;
 
   return (
-    <Section id="ask" title="Ask my CV">
+    <Section id="ask" title="Ask">
       <p className="mb-6 max-w-[65ch] leading-relaxed text-muted-foreground">
-        Ask about my experience, skills or projects. Answers are assembled from my CV and GitHub READMEs, and every
-        statement links back to its source.
+        Ask about me or my projects. Answers are assembled from my CV and GitHub READMEs, and every statement links
+        back to its source.
       </p>
 
       <div className="overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.2_0.03_262/0.04),0_4px_16px_-4px_oklch(0.2_0.03_262/0.08)]">

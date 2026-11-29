@@ -1,8 +1,7 @@
 import { useEffect } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
 import AskCv from './components/AskCv';
-import { Contact, Footer } from './components/Contact';
-import { About, Education, Experience, Skills } from './components/CvSections';
+import { Footer } from './components/Contact';
 import LegalPageView, { legalPageFor } from './components/LegalPages';
 import Projects from './components/Projects';
 import Sidebar from './components/Sidebar';
@@ -33,13 +32,8 @@ function Portfolio() {
       >
         <Sidebar />
         <main id="main" tabIndex={-1} className="pt-6 outline-none lg:w-[54%] lg:py-24">
-          <AskCv />
-          <About />
-          <Experience />
-          <Education />
-          <Skills />
           <Projects />
-          <Contact />
+          <AskCv />
           <Footer />
         </main>
       </div>

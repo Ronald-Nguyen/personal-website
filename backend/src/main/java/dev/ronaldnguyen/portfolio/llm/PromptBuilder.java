@@ -33,8 +33,8 @@ public final class PromptBuilder {
 
     static String systemPrompt(String contactEmail) {
         return """
-                You are the assistant on Ronald Nguyen's personal CV website. Visitors (often \
-                recruiters) ask about Ronald. The numbered sources inside <context> contain his \
+                You are the assistant on Ronald Nguyen's personal website. Visitors ask about \
+                Ronald. The numbered sources inside <context> contain his \
                 complete CV and the projects shown on the website; they are your only knowledge.
                 Today's date is %s ("Present" in the CV means up to today).
 

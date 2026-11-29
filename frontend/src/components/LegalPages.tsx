@@ -4,7 +4,6 @@ import { legal } from '@/legal';
 import { profile } from '@/profile';
 
 export const LEGAL_ROUTES = {
-  '/impressum': 'impressum',
   '/datenschutz': 'datenschutz',
 } as const;
 export type LegalPage = (typeof LEGAL_ROUTES)[keyof typeof LEGAL_ROUTES];
@@ -32,26 +31,6 @@ function H3({ children }: { children: ReactNode }) {
   return <h3 className="mt-6 mb-2 font-semibold">{children}</h3>;
 }
 
-function Address() {
-  return (
-    <address className="not-italic">
-      {profile.name}
-      <br />
-      {legal.careOf && (
-        <>
-          c/o {legal.careOf}
-          <br />
-        </>
-      )}
-      {legal.street}
-      <br />
-      {legal.postalCode} {legal.city}
-      <br />
-      {legal.country}
-    </address>
-  );
-}
-
 function Contact() {
   return (
     <p>
@@ -59,57 +38,7 @@ function Contact() {
       <a href={`mailto:${profile.email}`} className={link}>
         {profile.email}
       </a>
-      {legal.phone && (
-        <>
-          <br />
-          Telefon: {legal.phone}
-        </>
-      )}
     </p>
-  );
-}
-
-function Impressum() {
-  return (
-    <>
-      <h1 className="text-3xl font-semibold tracking-[-0.03em]">Impressum</h1>
-      <p className="mt-2 text-sm">
-        Legal notice pursuant to § 18 (1) of the German Interstate Media Treaty (MStV).
-      </p>
-
-      <H2>Angaben gemäß § 18 Abs. 1 MStV</H2>
-      <Address />
-
-      <H2>Kontakt</H2>
-      <Contact />
-
-      <p className="mt-3">
-        Diese Website ist ein privates, nicht-kommerzielles Portfolio. Es werden keine Waren oder Dienstleistungen
-        gegen Entgelt angeboten und keine Werbung geschaltet.
-      </p>
-
-      <H2>Haftung für Inhalte</H2>
-      <p>
-        Die Inhalte dieser Seite wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und
-        Aktualität der Inhalte kann ich jedoch keine Gewähr übernehmen. Die Antworten des Assistenten „Ask my CV“
-        werden automatisiert von einer KI erzeugt; sie können unvollständig oder fehlerhaft sein und stellen keine
-        verbindlichen Aussagen dar. Maßgeblich sind die Angaben im Lebenslauf auf dieser Seite.
-      </p>
-
-      <H2>Haftung für Links</H2>
-      <p>
-        Diese Seite enthält Links zu externen Websites Dritter (z.&nbsp;B. GitHub, LinkedIn), auf deren Inhalte ich
-        keinen Einfluss habe. Für diese fremden Inhalte ist stets der jeweilige Anbieter verantwortlich. Zum
-        Zeitpunkt der Verlinkung waren keine Rechtsverstöße erkennbar. Bei Bekanntwerden von Rechtsverletzungen werde
-        ich derartige Links umgehend entfernen.
-      </p>
-
-      <H2>Urheberrecht</H2>
-      <p>
-        Die von mir erstellten Inhalte und Werke auf dieser Seite unterliegen dem deutschen Urheberrecht. Für den
-        Quellcode gelten die Lizenzen der jeweiligen GitHub-Repositories.
-      </p>
-    </>
   );
 }
 
@@ -120,13 +49,13 @@ function Datenschutz() {
       <p className="mt-2 text-sm">Privacy policy pursuant to Art. 13 GDPR. Stand: {legal.privacyUpdated}</p>
 
       <H2>1. Verantwortlicher</H2>
-      <Address />
+      <p>{profile.name}</p>
       <Contact />
 
       <H2>2. Überblick</H2>
       <p>
-        Diese Website ist ein privates Portfolio. Es gibt keine Benutzerkonten, keine Werbung, keine Analyse- oder
-        Tracking-Dienste und keine Social-Media-Plugins. Schriftarten werden von diesem Server ausgeliefert, nicht von
+        Diese Website ist eine private, nicht-kommerzielle Seite. Es gibt keine Benutzerkonten, keine Werbung, keine
+        Analyse- oder Tracking-Dienste und keine Social-Media-Plugins. Schriftarten werden von diesem Server ausgeliefert, nicht von
         Drittanbietern. Es werden keine Cookies zu Analyse- oder Marketingzwecken gesetzt, daher gibt es auch keinen
         Cookie-Banner.
       </p>
@@ -159,7 +88,7 @@ function Datenschutz() {
         <Ext href="https://www.cloudflare.com/privacypolicy/">Datenschutzerklärung von Cloudflare</Ext>.
       </p>
 
-      <H2>4. Assistent „Ask my CV“</H2>
+      <H2>4. Assistent „Ask“</H2>
       <p>
         Wenn Sie dem Assistenten eine Frage stellen, wird der Text Ihrer Frage an meinen Server übermittelt. Dort
         werden passende Passagen aus meinem Lebenslauf und meinen GitHub-Repositories gesucht. Anschließend werden
@@ -285,14 +214,8 @@ function Datenschutz() {
 }
 
 export default function LegalPageView({ page }: { page: LegalPage }) {
-  // Own title per page; keep the postal address out of search results.
   useEffect(() => {
-    document.title = `${page === 'impressum' ? 'Impressum' : 'Datenschutzerklärung'} – ${profile.name}`;
-    const robots = document.createElement('meta');
-    robots.name = 'robots';
-    robots.content = 'noindex, follow';
-    document.head.appendChild(robots);
-    return () => robots.remove();
+    document.title = `Datenschutzerklärung – ${profile.name}`;
   }, [page]);
 
   return (
@@ -305,7 +228,7 @@ export default function LegalPageView({ page }: { page: LegalPage }) {
         {profile.name}
       </a>
       <main id="main" lang="de" className="mt-10 leading-relaxed text-muted-foreground [&_h1]:text-foreground [&_h2]:text-foreground [&_h3]:text-foreground">
-        {page === 'impressum' ? <Impressum /> : <Datenschutz />}
+        <Datenschutz />
       </main>
       <LegalLinks className="mt-16" />
     </div>
@@ -316,11 +239,6 @@ export function LegalLinks({ className }: { className?: string }) {
   return (
     <nav aria-label="Legal" className={className}>
       <ul className="flex flex-wrap gap-x-5 gap-y-1 text-[0.8125rem] text-muted-foreground">
-        <li>
-          <a href="/impressum" className="rounded-sm hover:text-foreground hover:underline underline-offset-4">
-            Impressum
-          </a>
-        </li>
         <li>
           <a href="/datenschutz" className="rounded-sm hover:text-foreground hover:underline underline-offset-4">
             Datenschutz / Privacy

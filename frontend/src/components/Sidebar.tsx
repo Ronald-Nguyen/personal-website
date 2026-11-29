@@ -9,13 +9,8 @@ import { profile } from '@/profile';
 import { GitHubIcon, LinkedInIcon } from './icons';
 
 export const SECTIONS = [
-  { id: 'ask', label: 'Ask my CV' },
-  { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'education', label: 'Education' },
-  { id: 'skills', label: 'Skills' },
   { id: 'projects', label: 'Projects' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'ask', label: 'Ask' },
 ];
 const SECTION_IDS = SECTIONS.map((s) => s.id);
 
@@ -82,11 +77,7 @@ export default function Sidebar() {
             {profile.name}
           </a>
         </h1>
-        <p className="mt-4 text-lg font-medium tracking-[-0.01em] sm:text-xl">Full-stack &amp; AI software developer</p>
-        <p className="mt-4 max-w-[22rem] leading-relaxed text-muted-foreground">
-          I build web applications end to end and research how well LLMs change real-world code.
-          Working student at Confovis, M.Sc. student in Erfurt, based in {profile.location.split(',')[0]}.
-        </p>
+        <p className="mt-4 max-w-[22rem] leading-relaxed text-muted-foreground">My projects and links.</p>
 
         <nav aria-label="Sections" className="mt-14 hidden lg:block">
           <ul className="flex w-max flex-col gap-1">
