@@ -10,6 +10,7 @@ import { GitHubIcon, LinkedInIcon } from './icons';
 
 export const SECTIONS = [
   { id: 'projects', label: 'Projects' },
+  { id: 'demos', label: 'Demos' },
   { id: 'ask', label: 'Ask' },
 ];
 const SECTION_IDS = SECTIONS.map((s) => s.id);
@@ -77,7 +78,6 @@ export default function Sidebar() {
             {profile.name}
           </a>
         </h1>
-        <p className="mt-4 max-w-[22rem] leading-relaxed text-muted-foreground">My projects and links.</p>
 
         <nav aria-label="Sections" className="mt-14 hidden lg:block">
           <ul className="flex w-max flex-col gap-1">

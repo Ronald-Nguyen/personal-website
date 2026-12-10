@@ -136,11 +136,6 @@ export default function Projects() {
 
   return (
     <Section id="projects" title="Projects">
-      <p className="mb-4 max-w-[65ch] leading-relaxed text-muted-foreground">
-        Recently updated repositories, loaded live from GitHub. Their READMEs are also indexed into the assistant, so you
-        can ask about any of them.
-      </p>
-
       {state.status === 'loading' && <LoadingRows />}
 
       {state.status === 'error' && (

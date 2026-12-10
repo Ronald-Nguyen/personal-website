@@ -139,6 +139,15 @@ function Datenschutz() {
         Browsers (Schlüssel „cb-theme“); diese Information verlässt Ihr Gerät nicht.
       </p>
       <p className="mt-3">
+        Die XR-Meeting-Demo unter /demos/xr-meeting/ ist ein virtueller Besprechungsraum. Wenn Sie beitreten, verbindet
+        sich Ihr Browser mit den Servern von Photon (Exit Games GmbH, Hamburg; Region EU), damit alle Teilnehmer sich
+        sehen und hören. Dabei werden Ihre IP-Adresse, der von Ihnen gewählte Name, Ihre Position im Raum, Ihre
+        Zeichnungen auf dem Whiteboard und – nur wenn Sie das Mikrofon erlauben – Ihre Stimme übertragen. Die Stimme
+        wird nicht aufgezeichnet, sondern nur live an die anderen Teilnehmer derselben Sitzung weitergegeben. Diese
+        Übermittlung findet nur statt, wenn Sie die Demo aktiv öffnen und beitreten. Rechtsgrundlage ist Art. 6 Abs. 1
+        lit. a DSGVO (Ihre Einwilligung durch das Beitreten und die Mikrofon-Freigabe).
+      </p>
+      <p className="mt-3">
         Die Projektliste auf dieser Seite wird von meinem Server bei GitHub abgerufen; dabei werden keine Daten von
         Besuchern an GitHub übermittelt.
       </p>

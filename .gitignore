@@ -10,3 +10,5 @@ DESIGN.md
 PRODUCT.md
 LAPTOP.md
 deploy-laptop.sh
+# Unity WebGL build of XR-Meeting (too large for Git; copied in by hand, see demos/README.md)
+demos/xr-meeting/
