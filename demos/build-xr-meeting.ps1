@@ -34,5 +34,6 @@ $target = Join-Path $PSScriptRoot "xr-meeting"
 if (Test-Path $target) { Remove-Item -Recurse -Force $target }
 Copy-Item -Recurse $output $target
 Write-Host "Copied to $target"
+& (Join-Path $PSScriptRoot "hash-xr-meeting.ps1") -Folder $target
 
 if ($Deploy) { & (Join-Path $PSScriptRoot "..\site.ps1") up }
