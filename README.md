@@ -1,6 +1,6 @@
 # personal-website
 
-Personal website showing Ronald's projects and demos, with an **"Ask my projects" assistant** as one of the demos (`/demos/ask-projects/`). The assistant uses retrieval-augmented generation (RAG): it answers questions about what his GitHub projects do, which languages, libraries and tools they use, how they are structured and what changed recently, with numbered citations. The CV is deliberately not part of its knowledge.
+Personal website of Ronald Nguyen at https://ronald-nguyen.de. The page lists his GitHub **projects** and a **Demos** section (see [Demos](#demos)). One of the demos is an **"Ask my projects" assistant** (`/demos/ask-projects/`). The assistant uses retrieval-augmented generation (RAG): it answers questions about what his GitHub projects do, which languages, libraries and tools they use, how they are structured and what changed recently, with numbered citations. The CV is deliberately not part of its knowledge.
 
 - **Frontend:** React 19, TypeScript, Vite, Tailwind CSS 4 and shadcn/ui (Base UI), served by Nginx.
 - **Backend:** Jakarta EE 10 on Java 21 (JAX-RS, CDI, JSON-B, JPA with Hibernate 6), running on Open Liberty.
@@ -18,7 +18,9 @@ docker compose up --build
 
 | URL | What |
 | --- | --- |
-| http://localhost:3000 | Portfolio website |
+| http://localhost:3000 | Website (projects and demos) |
+| http://localhost:3000/demos/ask-projects/ | The "Ask my projects" assistant |
+| http://localhost:3000/datenschutz | Privacy policy |
 | http://localhost:3000/api/status | Backend status (knowledge base size, last GitHub sync) |
 | http://localhost:9080/health/ready | MicroProfile readiness check |
 
@@ -30,15 +32,31 @@ On the first start, the following happens in order:
 
 The first build takes a few minutes, because Maven, npm and the Liberty features are downloaded.
 
+## Demos
+
+The **Demos** section of the page links to four demos, all served by the same Nginx:
+
+| Demo | Path | Source |
+| --- | --- | --- |
+| Ask my projects | `/demos/ask-projects/` | React page of this repo (`AskProjectsPage`), answers via `/api/chat` |
+| XR-Meeting | `/demos/xr-meeting/` | Unity WebGL build, too large for Git; build steps in [`demos/README.md`](demos/README.md) |
+| Pokédex | `/demos/pokedex/` | Angular app, built in `frontend/Dockerfile` from a pinned commit of `Pokedex-Angular` |
+| CoupleBubble | `/demos/couplebubble/` | Static web mockup from a pinned commit of `CoupleBubble` |
+
+To add a demo, add an entry to `frontend/src/components/Demos.tsx` and a `location` to `frontend/nginx.conf`. The project list shows these links as the repository's live demo via `GITHUB_DEMO_OVERRIDES`. The third-party demos get a small link to the privacy policy, injected by Nginx.
+
 ## Architecture
 
 ```
  Browser ──► frontend (Nginx :80, published as :3000)
-               ├── /          static React build
+               ├── /                      static React build (also serves /demos/ask-projects/ and /datenschutz)
+               ├── /demos/pokedex/        Angular app, built from a pinned commit of the Pokedex-Angular repo
+               ├── /demos/couplebubble/   static mockup, taken from a pinned commit of the CoupleBubble repo
+               ├── /demos/xr-meeting/     Unity WebGL build (built by hand) or a placeholder page
                └── /api/*  ──► backend (Open Liberty :9080)
                                  ├── GET  /api/projects   GitHub repos (cached in Postgres, refreshed every 6h)
                                  ├── POST /api/chat       RAG: pgvector search → context → Mistral answer with citations
-                                 ├── GET  /api/profile    structured CV for the page (content/profile.json)
+                                 ├── GET  /api/profile    profile and CV data (content/profile.json)
                                  ├── GET  /api/status
                                  └── /health/{live,ready}
                                         │
@@ -105,7 +123,7 @@ curl -X POST http://localhost:3000/api/chat \
 
 - `GET /api/projects` returns `[{ id, name, description, url, homepage, language, stars, forks, topics, fork, pushedAt }]`. Fields that are `null` are omitted.
 - Errors are always JSON: `{ "status": 400, "error": "…" }`.
-- Questions are limited to 500 characters. The chat is rate-limited per client (`CHAT_RATE_LIMIT_PER_MINUTE`, default 10).
+- Questions are limited to 500 characters. The chat is rate-limited per client (`CHAT_RATE_LIMIT_PER_MINUTE`, default 20).
 
 **Which repositories are shown:** the 10 most recently updated public repos. A fork is only included if it has at least 3 stars, or has commits pushed more than a day after it was forked.
 
@@ -121,7 +139,7 @@ curl -X POST http://localhost:3000/api/chat \
 | `GITHUB_DEMO_OVERRIDES` | `Pokedex-Angular=/demos/pokedex/,CoupleBubble=/demos/couplebubble/` | `name=url` pairs that replace a repository's live demo link (for demos hosted on this site) |
 | `GITHUB_REFRESH_HOURS` | `6` | Refresh interval |
 | `CORS_ALLOWED_ORIGINS` | `http://localhost:5173,http://localhost:3000` | Origins allowed to call the API directly |
-| `CHAT_RATE_LIMIT_PER_MINUTE` | `10` | Chat requests per client per minute |
+| `CHAT_RATE_LIMIT_PER_MINUTE` | `20` | Chat requests per client per minute |
 | `MISTRAL_API_KEY` | *(empty)* | Enables LLM answers; never commit it |
 | `MISTRAL_MODELS` | `ministral-14b-latest,ministral-8b-latest,ministral-3b-latest` | Models in order of preference |
 | `LLM_REQUESTS_PER_MINUTE` | `2` | Per model, all visitors together |
@@ -129,15 +147,15 @@ curl -X POST http://localhost:3000/api/chat \
 | `LLM_REQUESTS_PER_CLIENT_HOUR` | `15` | Per visitor |
 | `FRONTEND_PORT` / `BACKEND_PORT` | `3000` / `9080` | Host ports |
 
-## Updating the CV content
+## Profile data
 
-All CV content lives in **`content/profile.json`**. The React site renders it; the assistant does not use it. After editing it, rebuild the frontend:
+`content/profile.json` holds the name, links and email shown on the page and in the privacy policy, plus the full CV, which only `GET /api/profile` serves. The assistant never reads it. After editing, rebuild with `docker compose up --build`.
 
-```bash
-docker compose up --build
-```
+The assistant's knowledge comes only from GitHub: the backend detects changed chunks by their hash and re-indexes automatically after every sync.
 
-The assistant's knowledge comes from GitHub: the backend detects changed chunks by their hash and re-indexes automatically after every sync.
+## Deployment
+
+The site runs in Docker on Ronald's Windows laptop, behind a Cloudflare Tunnel. Every push to `main` triggers the GitHub Actions workflow `.github/workflows/deploy.yml`: it copies the repository to the laptop over SSH (through Tailscale), runs `site.ps1 up` (`docker compose up --build -d`) and then waits until `https://ronald-nguyen.de/api/status` answers. The laptop keeps its own `.env` with the secrets (such as `MISTRAL_API_KEY`); it is never overwritten. `LAPTOP.md` describes the laptop setup in German. The XR-Meeting build lives only on the laptop and survives deploys.
 
 ## Local development without Docker
 
@@ -160,11 +178,14 @@ Run the backend tests with `cd backend && mvn test`. `RagPipelineTest` runs the 
 ## Project layout
 
 ```
-content/profile.json      CV data (single source of truth)
+content/profile.json      name, links, email and CV data (not used by the assistant)
 db/init.sql               pgvector extension + schema
 backend/                  Jakarta EE 10 / Open Liberty (pom.xml, server.xml, persistence.xml, Java sources)
 frontend/                 React + Vite + Tailwind + shadcn/ui, nginx.conf
+demos/                    XR-Meeting build scripts and placeholder (see demos/README.md)
 docker-compose.yml        db + backend + frontend with healthchecks and a persistent volume
+.github/workflows/        deploy.yml: deploy to the laptop on every push to main
+site.ps1, LAPTOP.md       helper script and notes for the laptop
 ```
 
 ## Operations
