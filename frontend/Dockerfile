@@ -29,10 +29,14 @@ RUN NG_CLI_ANALYTICS=false npx ng build --configuration production --base-href /
 # ---------- Stage 1c: CoupleBubble web mockup (static HTML), served at /demos/couplebubble/ ----------
 FROM alpine:3.20 AS couplebubble
 # Pinned commit of github.com/Ronald-Nguyen/CoupleBubble; bump to update the demo.
-ARG COUPLEBUBBLE_REF=48565c101ff09b5ecb5e7cbf0c2e2792e469dbb6
+ARG COUPLEBUBBLE_REF=39c35b218665f2e9a49f15595b5548f22d2f4a71
 WORKDIR /workspace
 ADD https://raw.githubusercontent.com/Ronald-Nguyen/CoupleBubble/${COUPLEBUBBLE_REF}/docs/mockup/index.html /workspace/couplebubble/index.html
 RUN chmod 644 /workspace/couplebubble/index.html
+# 3D room prototype (index.html + local three.js, no external requests), served at /demos/couplebubble3d/
+ADD https://raw.githubusercontent.com/Ronald-Nguyen/CoupleBubble/${COUPLEBUBBLE_REF}/docs/mockup3d/index.html /workspace/couplebubble3d/index.html
+ADD https://raw.githubusercontent.com/Ronald-Nguyen/CoupleBubble/${COUPLEBUBBLE_REF}/docs/mockup3d/lib/three.min.js /workspace/couplebubble3d/lib/three.min.js
+RUN chmod 644 /workspace/couplebubble3d/index.html /workspace/couplebubble3d/lib/three.min.js
 
 # ---------- Stage 1d: XR-Meeting Unity WebGL build, served at /demos/xr-meeting/ ----------
 # Built by hand in Unity (see demos/README.md); falls back to a placeholder page.
@@ -46,6 +50,7 @@ COPY frontend/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /workspace/frontend/dist /usr/share/nginx/html
 COPY --from=pokedex /workspace/dist/pokedex/browser /usr/share/nginx/html/demos/pokedex
 COPY --from=couplebubble /workspace/couplebubble /usr/share/nginx/html/demos/couplebubble
+COPY --from=couplebubble /workspace/couplebubble3d /usr/share/nginx/html/demos/couplebubble3d
 COPY --from=xrmeeting /workspace-xr /usr/share/nginx/html/demos/xr-meeting
 EXPOSE 80
 HEALTHCHECK --interval=15s --timeout=5s --start-period=10s --retries=3 \
