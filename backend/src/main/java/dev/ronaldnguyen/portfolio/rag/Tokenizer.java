@@ -7,7 +7,7 @@ import java.util.Set;
 import java.util.regex.Pattern;
 
 /**
- * Tokenizer for English/German CV text that keeps technology names such as
+ * Tokenizer for English/German project text that keeps technology names such as
  * C#, C++, ASP.NET or "full-stack" intact and removes stopwords.
  */
 public final class Tokenizer {
@@ -18,6 +18,8 @@ public final class Tokenizer {
     private static final List<Replacement> REPLACEMENTS = List.of(
             new Replacement(Pattern.compile("asp\\.net"), " aspnet "),
             new Replacement(Pattern.compile("\\.net\\b"), " dotnet "),
+            // Pokémon / Pokédex are written both with and without accent
+            new Replacement(Pattern.compile("[éèê]"), "e"),
             new Replacement(Pattern.compile("c#"), " csharp "),
             new Replacement(Pattern.compile("f#"), " fsharp "),
             new Replacement(Pattern.compile("c\\+\\+"), " cplusplus "),

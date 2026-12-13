@@ -25,8 +25,6 @@ public final class AnswerComposer {
     static final double RELATIVE_SENTENCE_SCORE = 0.3;
     static final int MAX_SOURCES = 4;
     static final int MAX_CHUNKS_PER_SOURCE = 2;
-    /** The CV is the primary source; GitHub READMEs are long and would otherwise dominate. */
-    static final double CV_BOOST = 1.15;
     static final int MAX_SENTENCES = 6;
     static final int MAX_CHARS = 1100;
 
@@ -42,16 +40,16 @@ public final class AnswerComposer {
     public static Answer compose(Map<String, Double> queryFeatures, List<ScoredChunk> hits,
                                  LocalEmbedder model, String contactEmail) {
         List<ScoredChunk> ranked = hits.stream()
-                .sorted(Comparator.comparingDouble(AnswerComposer::rankScore).reversed())
+                .sorted(Comparator.comparingDouble(ScoredChunk::score).reversed())
                 .toList();
         if (ranked.isEmpty() || ranked.get(0).score() < MIN_CHUNK_SCORE) {
             return notFound(contactEmail);
         }
-        double threshold = Math.max(MIN_CHUNK_SCORE, rankScore(ranked.get(0)) * RELATIVE_CHUNK_SCORE);
+        double threshold = Math.max(MIN_CHUNK_SCORE, ranked.get(0).score() * RELATIVE_CHUNK_SCORE);
         Map<String, Integer> perSource = new HashMap<>();
         List<ScoredChunk> sources = new ArrayList<>();
         for (ScoredChunk hit : ranked) {
-            if (sources.size() >= MAX_SOURCES || rankScore(hit) < threshold) {
+            if (sources.size() >= MAX_SOURCES || hit.score() < threshold) {
                 break;
             }
             int used = perSource.merge(hit.chunk().getSourceKey(), 1, Integer::sum);
@@ -120,17 +118,8 @@ public final class AnswerComposer {
             paragraphs.add(paragraph.toString());
         }
 
-        boolean fromGithub = cited.stream().anyMatch(s -> "github".equals(s.chunk().getSourceType()));
-        boolean fromCv = cited.stream().anyMatch(s -> !"github".equals(s.chunk().getSourceType()));
-        String lead = fromGithub && fromCv
-                ? "Here's what I found in Ronald's CV and GitHub projects:"
-                : fromGithub ? "Here's what I found in Ronald's GitHub projects:"
-                : "Here's what I found in Ronald's CV:";
-        return new Answer(lead + "\n\n" + String.join("\n\n", paragraphs), cited, true);
-    }
-
-    static double rankScore(ScoredChunk hit) {
-        return "github".equals(hit.chunk().getSourceType()) ? hit.score() : hit.score() * CV_BOOST;
+        return new Answer("Here's what I found in Ronald's GitHub projects:\n\n" + String.join("\n\n", paragraphs),
+                cited, true);
     }
 
     static List<String> splitSentences(String content) {
@@ -160,8 +149,9 @@ public final class AnswerComposer {
     }
 
     private static Answer notFound(String contactEmail) {
-        return new Answer("I couldn't find anything about that in Ronald's CV or GitHub projects. "
-                + "Try asking about his education, work experience, skills or projects"
-                + " — or contact him directly at " + contactEmail + ".", List.of(), false);
+        return new Answer("I couldn't find anything about that in Ronald's GitHub projects. "
+                + "Try asking what a project does, which technologies or libraries it uses, how it is "
+                + "structured or what changed recently — or contact him directly at " + contactEmail + ".",
+                List.of(), false);
     }
 }

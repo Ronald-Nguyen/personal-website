@@ -9,30 +9,30 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.context.Initialized;
 import jakarta.enterprise.event.Observes;
 import jakarta.inject.Inject;
+import java.util.List;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Seeds the knowledge base with the CV on startup (idempotent, by content
- * hash), builds the vector index and then kicks off the GitHub sync. Runs
+ * Prepares the knowledge base on startup: removes the CV chunks that earlier
+ * versions stored (the assistant only knows the GitHub projects now), builds
+ * the vector index from what is left and then kicks off the GitHub sync. Runs
  * in the background and retries until the database is reachable; the
- * readiness check reports DOWN until the first seed succeeded.
+ * readiness check reports DOWN until the first run succeeded.
  */
 @ApplicationScoped
 public class KnowledgeSeeder {
 
     private static final Logger LOG = Logger.getLogger(KnowledgeSeeder.class.getName());
     private static final long RETRY_SECONDS = 5;
+    private static final String LEGACY_CV_SOURCE_TYPE = "cv";
 
     @Inject
     ChunkRepository chunks;
 
     @Inject
     IndexService index;
-
-    @Inject
-    ProfileService profile;
 
     @Inject
     GithubService github;
@@ -48,8 +48,9 @@ public class KnowledgeSeeder {
 
     private void seed() {
         try {
-            boolean changed = chunks.sync(ProfileChunker.SOURCE_TYPE, ProfileChunker.chunks(profile.profile()));
-            LOG.info(() -> "CV knowledge base seeded" + (changed ? " (updated)" : " (unchanged)"));
+            if (chunks.sync(LEGACY_CV_SOURCE_TYPE, List.of())) {
+                LOG.info("Removed the CV from the knowledge base");
+            }
             index.reindex();
             ready = true;
             github.start();

@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 public class LlmService {
 
     private static final Logger LOG = Logger.getLogger(LlmService.class.getName());
-    private static final int MAX_TOKENS = 500;
+    private static final int MAX_TOKENS = 600;
     private static final double TEMPERATURE = 0.2;
     private static final int MAX_CONCURRENT = 3;
     private static final int CACHE_SIZE = 500;

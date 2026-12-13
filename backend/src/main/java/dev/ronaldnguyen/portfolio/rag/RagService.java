@@ -19,29 +19,29 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Question answering over the website's knowledge base (CV + GitHub projects).
+ * Question answering over the knowledge base of Ronald's GitHub projects.
  *
  * <p>With an LLM configured, every question goes to the model together with
- * the complete CV, all project summaries and the README passages that
- * retrieval ranks highest for the question, so the model can answer freely
- * (combine, summarise, calculate) from the whole site. Without an LLM, or when
- * its budget is used up, the extractive answer from {@link AnswerComposer} is
- * returned instead.
+ * the overview and the technology profile of every project and the passages
+ * (README, file structure, recent commits) that retrieval ranks highest for
+ * the question, so the model can answer freely (combine, compare, summarise)
+ * across all projects. Without an LLM, or when its budget is used up, the
+ * extractive answer from {@link AnswerComposer} is returned instead.
  */
 @ApplicationScoped
 public class RagService {
 
-    static final int TOP_K = 10;
-    /** README passages added on top of the always-included CV and project summaries. */
-    static final int MAX_README_PASSAGES = 5;
-    static final double MIN_README_SCORE = 0.05;
+    static final int TOP_K = 14;
+    /** Passages (README, structure, activity) added on top of the always-included project profiles. */
+    static final int MAX_PASSAGES = 8;
+    static final double MIN_PASSAGE_SCORE = 0.05;
     /** Upper bound for the context sent to the model (~6k tokens). */
     static final int MAX_CONTEXT_CHARS = 24_000;
     private static final int SNIPPET_LENGTH = 240;
     static final String LIMIT_NOTICE = "The AI assistant has reached its usage limit for the moment, "
-            + "so this answer is quoted directly from the CV. Try again in a minute for a full answer.";
-    /** Used when a question has no searchable words, e.g. "Who is Ronald?". */
-    private static final String GENERIC_QUERY = "about master student full-stack AI software developer based specializing";
+            + "so this answer is quoted directly from the project data. Try again in a minute for a full answer.";
+    /** Used when a question has no searchable words, e.g. "What does he build?". */
+    private static final String GENERIC_QUERY = "project repository description programming language topics";
 
     @Inject
     IndexService index;
@@ -96,8 +96,9 @@ public class RagService {
     }
 
     /**
-     * The whole CV and every project summary, followed by the best matching
-     * README passages. CV first, so its source numbers are stable and low.
+     * The overview and the technology profile of every project, followed by the
+     * best matching passages (README, structure, activity). Profiles first, so
+     * their source numbers are stable and low.
      */
     static List<ScoredChunk> buildContext(List<KnowledgeChunk> all, List<ScoredChunk> hits) {
         Map<Long, Double> scores = new HashMap<>();
@@ -107,11 +108,11 @@ public class RagService {
             }
         }
         Set<KnowledgeChunk> ordered = new LinkedHashSet<>();
-        all.stream().filter(c -> !isGithub(c)).forEach(ordered::add);
-        all.stream().filter(c -> isGithub(c) && c.getChunkIndex() == 0).forEach(ordered::add);
+        all.stream().filter(c -> c.getChunkIndex() == GithubService.OVERVIEW_INDEX).forEach(ordered::add);
+        all.stream().filter(c -> c.getChunkIndex() == GithubService.TECH_INDEX).forEach(ordered::add);
         hits.stream()
-                .filter(h -> isGithub(h.chunk()) && h.chunk().getChunkIndex() > 0 && h.score() >= MIN_README_SCORE)
-                .limit(MAX_README_PASSAGES)
+                .filter(h -> !ordered.contains(h.chunk()) && h.score() >= MIN_PASSAGE_SCORE)
+                .limit(MAX_PASSAGES)
                 .forEach(h -> ordered.add(h.chunk()));
 
         List<ScoredChunk> context = new ArrayList<>();
@@ -125,10 +126,6 @@ public class RagService {
             context.add(new ScoredChunk(c, scores.getOrDefault(c.getId(), 0.0)));
         }
         return context;
-    }
-
-    private static boolean isGithub(KnowledgeChunk c) {
-        return GithubService.SOURCE_TYPE.equals(c.getSourceType());
     }
 
     private static SourceDto toDto(int index, ScoredChunk hit) {

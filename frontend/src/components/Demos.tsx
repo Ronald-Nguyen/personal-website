@@ -3,6 +3,7 @@ import Section from './Section';
 
 // Demos hosted on this site (see frontend/nginx.conf and demos/README.md).
 const DEMOS = [
+  { title: 'Ask my projects', href: '/demos/ask-projects/' },
   { title: 'XR-Meeting', href: '/demos/xr-meeting/' },
   { title: 'Pokédex', href: '/demos/pokedex/' },
   { title: 'CoupleBubble', href: '/demos/couplebubble/' },

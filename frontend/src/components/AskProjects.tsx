@@ -25,13 +25,12 @@ import {
 } from '@/components/ui/trace';
 import { ApiError, askQuestion } from '@/api';
 import type { Source } from '@/types';
-import Section from './Section';
 
 const SAMPLE_QUESTIONS = [
-  "What was Ronald's Bachelor thesis about?",
-  'Does he have experience with C# and full-stack development?',
-  'Where does he currently work?',
-  'Which programming languages does he know?',
+  'Which of his projects use Angular?',
+  'What is the CoupleBubble project about?',
+  'Which libraries does the Pokédex project use?',
+  'What did Ronald work on most recently?',
 ];
 
 const MAX_LENGTH = 500;
@@ -150,7 +149,7 @@ function SampleQuestions({ onAsk, disabled }: { onAsk: (q: string) => void; disa
   );
 }
 
-export default function AskCv() {
+export default function AskProjects() {
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
@@ -200,10 +199,11 @@ export default function AskCv() {
   const hasMessages = messages.length > 0;
 
   return (
-    <Section id="ask" title="Ask">
+    <>
       <p className="mb-6 max-w-[65ch] leading-relaxed text-muted-foreground">
-        Ask about me or my projects. Answers are assembled from my CV and GitHub READMEs, and every statement links
-        back to its source.
+        Ask about my projects: what they do, which languages, libraries and tools they use, how they are structured
+        and what changed recently. Answers are assembled from my GitHub repositories (README, build files, file
+        structure, commits), and every statement links back to its source.
       </p>
 
       <div className="overflow-hidden rounded-xl border bg-card shadow-[0_1px_2px_oklch(0.2_0.03_262/0.04),0_4px_16px_-4px_oklch(0.2_0.03_262/0.08)]">
@@ -264,7 +264,7 @@ export default function AskCv() {
                           <TraceIcon>
                             <Spinner />
                           </TraceIcon>
-                          <TraceTitle>Searching the CV and READMEs</TraceTitle>
+                          <TraceTitle>Searching the project repositories</TraceTitle>
                         </TraceLine>
                       </Trace>
                     </MessageScrollerItem>
@@ -283,7 +283,7 @@ export default function AskCv() {
 
         <form onSubmit={onSubmit} className="border-t bg-background/60 p-3 sm:p-4">
           <label htmlFor={inputId} className="sr-only">
-            Your question about Ronald
+            Your question about Ronald&apos;s projects
           </label>
           <InputGroup className="h-11 bg-card">
             <InputGroupAddon>
@@ -295,7 +295,7 @@ export default function AskCv() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               maxLength={MAX_LENGTH}
-              placeholder="What did he do at GECKO?"
+              placeholder="Which project uses Docker?"
               autoComplete="off"
               enterKeyHint="send"
               aria-describedby={hintId}
@@ -314,7 +314,7 @@ export default function AskCv() {
             </InputGroupAddon>
           </InputGroup>
           <p id={hintId} className="mt-2 px-1 text-xs leading-relaxed text-muted-foreground">
-            Retrieval runs on this server (TF-IDF vectors in pgvector); a Mistral model phrases the answer from the sources found.
+            Retrieval runs on this server (TF-IDF vectors in pgvector); a Mistral model phrases the answer from the project data found.
             {' '}You are talking to an AI: answers can be wrong. Please don&apos;t enter personal data; your question is sent to
             Mistral AI (Paris).{' '}
             <a href="/datenschutz" className="underline underline-offset-2 hover:text-foreground">
@@ -335,6 +335,6 @@ export default function AskCv() {
           <SampleQuestions onAsk={(q) => void ask(q)} disabled={loading} />
         </div>
       )}
-    </Section>
+    </>
   );
 }

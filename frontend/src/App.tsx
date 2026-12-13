@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { TooltipProvider } from '@/components/ui/tooltip';
-import AskCv from './components/AskCv';
+import AskProjectsPage, { isAskProjectsPath } from './components/AskProjectsPage';
 import { Footer } from './components/Contact';
 import Demos from './components/Demos';
 import LegalPageView, { legalPageFor } from './components/LegalPages';
@@ -8,8 +8,11 @@ import Projects from './components/Projects';
 import Sidebar from './components/Sidebar';
 
 export default function App() {
-  const legalPage = legalPageFor(window.location.pathname);
-  return legalPage ? <LegalPageView page={legalPage} /> : <Portfolio />;
+  const { pathname } = window.location;
+  const legalPage = legalPageFor(pathname);
+  if (legalPage) return <LegalPageView page={legalPage} />;
+  if (isAskProjectsPath(pathname)) return <AskProjectsPage />;
+  return <Portfolio />;
 }
 
 function Portfolio() {
@@ -35,7 +38,6 @@ function Portfolio() {
         <main id="main" tabIndex={-1} className="pt-6 outline-none lg:w-[54%] lg:py-24">
           <Projects />
           <Demos />
-          <AskCv />
           <Footer />
         </main>
       </div>

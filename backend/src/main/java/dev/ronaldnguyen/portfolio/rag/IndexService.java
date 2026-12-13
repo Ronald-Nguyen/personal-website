@@ -31,6 +31,11 @@ public class IndexService {
 
     public synchronized void reindex() {
         List<KnowledgeChunk> all = chunks.findAll();
+        if (all.isEmpty()) {
+            // Nothing to search yet (first start, before the GitHub sync): not ready to answer.
+            model = null;
+            return;
+        }
         Map<Long, List<String>> tokens = new LinkedHashMap<>();
         for (KnowledgeChunk chunk : all) {
             tokens.put(chunk.getId(), Tokenizer.tokenize(documentText(chunk)));

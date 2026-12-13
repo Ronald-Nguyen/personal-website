@@ -88,10 +88,11 @@ function Datenschutz() {
         <Ext href="https://www.cloudflare.com/privacypolicy/">Datenschutzerklärung von Cloudflare</Ext>.
       </p>
 
-      <H2>4. Assistent „Ask“</H2>
+      <H2>4. Assistent „Ask my projects“</H2>
       <p>
         Wenn Sie dem Assistenten eine Frage stellen, wird der Text Ihrer Frage an meinen Server übermittelt. Dort
-        werden passende Passagen aus meinem Lebenslauf und meinen GitHub-Repositories gesucht. Anschließend werden
+        werden passende Passagen aus den Daten meiner öffentlichen GitHub-Repositories (README, Sprachen, Abhängigkeiten,
+        Dateistruktur, letzte Commits) gesucht. Anschließend werden
         Ihre Frage und diese Passagen an die Mistral AI SAS, 15 rue des Halles, 75001 Paris, Frankreich, übermittelt,
         deren Sprachmodell die Antwort formuliert. Ihre IP-Adresse oder andere Kennungen werden dabei nicht an Mistral
         weitergegeben.

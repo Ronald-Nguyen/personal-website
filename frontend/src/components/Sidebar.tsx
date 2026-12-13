@@ -11,7 +11,6 @@ import { GitHubIcon, LinkedInIcon } from './icons';
 export const SECTIONS = [
   { id: 'projects', label: 'Projects' },
   { id: 'demos', label: 'Demos' },
-  { id: 'ask', label: 'Ask' },
 ];
 const SECTION_IDS = SECTIONS.map((s) => s.id);
 

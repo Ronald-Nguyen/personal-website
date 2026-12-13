@@ -5,8 +5,8 @@ CREATE EXTENSION IF NOT EXISTS vector;
 
 CREATE TABLE IF NOT EXISTS knowledge_chunk (
     id            BIGSERIAL PRIMARY KEY,
-    source_type   TEXT        NOT NULL,              -- 'cv' | 'github'
-    source_key    TEXT        NOT NULL,              -- e.g. 'cv:experience:gecko', 'github:repo-name'
+    source_type   TEXT        NOT NULL,              -- 'github'
+    source_key    TEXT        NOT NULL,              -- e.g. 'github:owner/repo'
     section       TEXT        NOT NULL,              -- human readable section, e.g. 'Experience'
     title         TEXT        NOT NULL,
     url           TEXT,
