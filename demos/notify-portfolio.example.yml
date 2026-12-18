@@ -1,0 +1,37 @@
+# Copy this file into a demo repository as .github/workflows/notify-portfolio.yml.
+#
+# On every push to main, it tells the website repository which commit the demo is at.
+# The website then pins that commit, commits the change and redeploys
+# (see .github/workflows/deploy.yml, event "demo-updated").
+#
+# Setup in the demo repository (Settings > Secrets and variables > Actions):
+#   PORTFOLIO_DISPATCH_TOKEN  a fine-grained personal access token that is limited to the
+#                             repository Ronald-Nguyen/personal-website and has the
+#                             "Contents: Read and write" permission (needed to send a
+#                             repository_dispatch event).
+#
+# Set DEMO to "pokedex" (Pokedex-Angular) or "couplebubble" (CoupleBubble).
+name: Notify portfolio
+
+on:
+  push:
+    branches: [main]
+    # CoupleBubble: only the demo files matter.
+    # paths: ['docs/mockup/**', 'docs/mockup3d/**']
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    env:
+      DEMO: pokedex
+      GH_TOKEN: ${{ secrets.PORTFOLIO_DISPATCH_TOKEN }}
+    steps:
+      - name: Tell the website about this commit
+        run: |
+          gh api repos/Ronald-Nguyen/personal-website/dispatches \
+            -f event_type=demo-updated \
+            -f "client_payload[demo]=$DEMO" \
+            -f "client_payload[ref]=$GITHUB_SHA"

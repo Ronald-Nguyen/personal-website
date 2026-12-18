@@ -7,13 +7,17 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Sent by a demo repository after a push (demos/notify-portfolio.example.yml).
+  # Payload: { "demo": "pokedex" | "couplebubble", "ref": "<40-character commit hash>" }
+  repository_dispatch:
+    types: [demo-updated]
 
 concurrency:
   group: deploy-laptop
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write   # only used to commit a new demo commit hash to main
 
 jobs:
   deploy:
@@ -28,6 +32,28 @@ jobs:
       HOST_KEY: 100.82.34.109 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMVjbcmG7aAyo9D8uBxCFmsqZq85L23LPbQLy/E2iLsN
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # A demo repository reported a new commit: pin it in frontend/Dockerfile and commit
+      # that to main, so the next normal deploy builds the same demo version.
+      # (A push made with GITHUB_TOKEN does not start another run of this workflow.)
+      - name: Pin the new demo commit
+        if: github.event_name == 'repository_dispatch'
+        env:
+          DEMO: ${{ github.event.client_payload.demo }}
+          REF: ${{ github.event.client_payload.ref }}
+        run: |
+          bash demos/bump-ref.sh "$DEMO" "$REF"
+          if git diff --quiet; then
+            echo "Already pinned to this commit."
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit -am "Update the $DEMO demo to ${REF:0:7}"
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
 
       - name: Join tailnet
         uses: tailscale/github-action@v3

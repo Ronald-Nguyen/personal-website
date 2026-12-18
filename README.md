@@ -43,6 +43,15 @@ The **Demos** section of the page links to four demos, all served by the same Ng
 | Pokédex | `/demos/pokedex/` | Angular app, built in `frontend/Dockerfile` from a pinned commit of `Pokedex-Angular` |
 | CoupleBubble | `/demos/couplebubble/` | Static web mockup from a pinned commit of `CoupleBubble` |
 
+### Keeping the demos up to date
+
+Pokédex and CoupleBubble are built from a **pinned commit** of their own repository (`POKEDEX_REF` / `COUPLEBUBBLE_REF` in `frontend/Dockerfile`), so a broken demo commit can never break the site on its own. The pin follows the demo automatically:
+
+1. A push to the demo repository runs a small workflow ([`demos/notify-portfolio.example.yml`](demos/notify-portfolio.example.yml)) that sends a `demo-updated` event to this repository.
+2. The `Deploy` workflow pins that commit with `demos/bump-ref.sh`, commits the change to `main` and deploys as usual.
+
+One-time setup per demo repository: copy the example workflow to `.github/workflows/notify-portfolio.yml`, set `DEMO` (`pokedex` or `couplebubble`) and add a secret `PORTFOLIO_DISPATCH_TOKEN`, a fine-grained token limited to this repository with *Contents: Read and write*. To pin a commit by hand: `bash demos/bump-ref.sh pokedex <40-character hash>`, then commit and push.
+
 To add a demo, add an entry to `frontend/src/components/Demos.tsx` and a `location` to `frontend/nginx.conf`. The project list shows these links as the repository's live demo via `GITHUB_DEMO_OVERRIDES`. The third-party demos get a small link to the privacy policy, injected by Nginx.
 
 ## Architecture
