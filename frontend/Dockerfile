@@ -17,7 +17,7 @@ RUN npm run build
 # ---------- Stage 1b: Pokédex live demo (Angular), served at /demos/pokedex/ ----------
 FROM node:20-alpine AS pokedex
 # Pinned commit of github.com/Ronald-Nguyen/Pokedex-Angular; bump to update the demo.
-ARG POKEDEX_REF=5a0e13d43b5cb03b4443f8f3c887f9c5c71fe46d
+ARG POKEDEX_REF=15fc676c2b0eb35ea537dce78df4c99f5c9a99eb
 WORKDIR /workspace
 ADD https://codeload.github.com/Ronald-Nguyen/Pokedex-Angular/tar.gz/${POKEDEX_REF} /tmp/pokedex.tar.gz
 RUN tar xzf /tmp/pokedex.tar.gz --strip-components=1 && rm /tmp/pokedex.tar.gz
