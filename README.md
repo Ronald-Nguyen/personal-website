@@ -34,14 +34,14 @@ The first build takes a few minutes, because Maven, npm and the Liberty features
 
 ## Demos
 
-The **Demos** section of the page links to four demos, all served by the same Nginx:
+The **Demos** section of the page links to four demos (CoupleBubble offers a 2D and a 3D version), all served by the same Nginx:
 
 | Demo | Path | Source |
 | --- | --- | --- |
 | Ask my projects | `/demos/ask-projects/` | React page of this repo (`AskProjectsPage`), answers via `/api/chat` |
 | XR-Meeting | `/demos/xr-meeting/` | Unity WebGL build, too large for Git; build steps in [`demos/README.md`](demos/README.md) |
 | Pokédex | `/demos/pokedex/` | Angular app, built in `frontend/Dockerfile` from a pinned commit of `Pokedex-Angular` |
-| CoupleBubble | `/demos/couplebubble/` | Static web mockup from a pinned commit of `CoupleBubble` |
+| CoupleBubble | `/demos/couplebubble/` (2D), `/demos/couplebubble3d/` (3D) | Static mockups from a pinned commit of `CoupleBubble`; the site lists both under one entry that expands to a choice |
 
 ### Keeping the demos up to date
 
