@@ -29,7 +29,7 @@ RUN NG_CLI_ANALYTICS=false npx ng build --configuration production --base-href /
 # ---------- Stage 1c: CoupleBubble web mockup (static HTML), served at /demos/couplebubble/ ----------
 FROM alpine:3.20 AS couplebubble
 # Pinned commit of github.com/Ronald-Nguyen/CoupleBubble; bump to update the demo.
-ARG COUPLEBUBBLE_REF=36cf9202c6786a1787f0f2bce8ad23b3bb45f549
+ARG COUPLEBUBBLE_REF=6dc3ddc3756a109589a654a564e8e52094709cc1
 WORKDIR /workspace
 ADD https://raw.githubusercontent.com/Ronald-Nguyen/CoupleBubble/${COUPLEBUBBLE_REF}/docs/mockup/index.html /workspace/couplebubble/index.html
 RUN chmod 644 /workspace/couplebubble/index.html
